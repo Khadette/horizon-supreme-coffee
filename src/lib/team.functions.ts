@@ -52,7 +52,7 @@ export const listStaff = createServerFn({ method: "POST" }).middleware([requireS
   const { data, error } = await supabaseAdmin.from("company_staff").select("id,full_name,id_number,role,station_id,email,status").eq("company_id", membership.company_id).order("invited_at", { ascending: false }).limit(500);
   if (error) throw new Error(error.message); return data ?? [];
 });
-export const inviteStaff = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { fullName: string; idNumber: string; role: string; station: string; email: string; origin: string }) => z.object({ fullName: z.string().trim().min(2).max(200), idNumber: z.string().trim().max(80), role: z.enum(["super_admin","intake_officer","accountant","production_manager","storekeeper"]), station: z.string().trim().min(2).max(120), email: z.string().email().transform((v) => v.toLowerCase()), origin: z.string().url() }).parse(input)).handler(async ({ context, data: input }) => {
+export const inviteStaff = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { fullName: string; idNumber: string; role: string; station: string; email: string; password: string; origin: string }) => z.object({ fullName: z.string().trim().min(2).max(200), idNumber: z.string().trim().max(80), role: z.enum(["super_admin","intake_officer","accountant","production_manager","storekeeper"]), station: z.string().trim().min(2).max(120), email: z.string().email().transform((v) => v.toLowerCase()), password: z.string().min(8, "Password must have at least 8 characters").max(72), origin: z.string().url() }).parse(input)).handler(async ({ context, data: input }) => {
   const { data: membership } = await context.supabase.from("user_roles").select("company_id,role").eq("user_id", context.userId).single();
   if (membership?.role !== "super_admin") throw new Error("Only Super Admin can invite team members");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -71,12 +71,12 @@ export const inviteStaff = createServerFn({ method: "POST" }).middleware([requir
   if (existing && (existing.company_id !== membership.company_id || existing.status === "active")) throw new Error("This email already belongs to a registered team member");
   const { error: saveError } = await supabaseAdmin.from("company_staff").upsert({ ...(existing ? { id: existing.id } : {}), company_id: membership.company_id, full_name: input.fullName, id_number: input.idNumber, role: input.role, station_id: input.station, email: input.email }, { onConflict: "email" });
   if (saveError) throw new Error(saveError.message);
-  const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(input.email, { redirectTo: `${new URL(input.origin).origin}/reset-password` });
+  const { error } = await supabaseAdmin.auth.admin.createUser({ email: input.email, password: input.password, email_confirm: true, user_metadata: { full_name: input.fullName, must_change_password: true } });
   if (error) {
     const exists = (error as { code?: string }).code === "email_exists" || /already been registered/i.test(error.message);
     if (exists) return { success: true, alreadyRegistered: true };
-    console.error("inviteUserByEmail failed", error.message);
-    throw new Error("Invitation saved, but email could not be sent. The member can sign in with Google using this email, or retry the invitation.");
+    console.error("createUser failed", error.message);
+    throw new Error("Details saved, but the account could not be created. Try again.");
   }
   return { success: true, alreadyRegistered: false };
 });
