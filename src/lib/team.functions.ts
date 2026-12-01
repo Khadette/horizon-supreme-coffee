@@ -80,3 +80,18 @@ export const inviteStaff = createServerFn({ method: "POST" }).middleware([requir
   }
   return { success: true, alreadyRegistered: false };
 });
+export const removeStaff = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { staffId: string }) => z.object({ staffId: z.string().uuid() }).parse(input)).handler(async ({ context, data: input }) => {
+  const { data: membership } = await context.supabase.from("user_roles").select("company_id,role").eq("user_id", context.userId).single();
+  if (membership?.role !== "super_admin") throw new Error("Only Super Admin can remove team members");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: member } = await supabaseAdmin.from("company_staff").select("id,user_id,company_id").eq("id", input.staffId).maybeSingle();
+  if (!member || member.company_id !== membership.company_id) throw new Error("Team member not found");
+  if (member.user_id === context.userId) throw new Error("You cannot remove your own account");
+  if (member.user_id) {
+    const { error: roleError } = await supabaseAdmin.from("user_roles").delete().eq("user_id", member.user_id).eq("company_id", membership.company_id);
+    if (roleError) throw new Error("Could not remove access. Try again");
+  }
+  const { error } = await supabaseAdmin.from("company_staff").delete().eq("id", member.id);
+  if (error) throw new Error("Could not remove this team member. Try again");
+  return { success: true };
+});
