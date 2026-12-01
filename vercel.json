@@ -3,6 +3,10 @@
     {
       "source": "/~oauth/:path*",
       "destination": "https://coffeecompanysystem.lovable.app/~oauth/:path*"
+    },
+    {
+      "source": "/__l5e/:path*",
+      "destination": "https://coffeecompanysystem.lovable.app/__l5e/:path*"
     }
   ]
 }
