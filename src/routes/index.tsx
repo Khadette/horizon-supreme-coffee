@@ -1,0 +1,37 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Lock, Mail, Users } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs,TabsList,TabsTrigger } from "@/components/ui/tabs";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { useErp } from "@/lib/erp-store";
+import { pageHead } from "@/lib/page-head";
+export const Route = createFileRoute("/")({ head: () => pageHead("Sign in"), component: LoginPage });
+function LoginPage() {
+  const { session,cloudUser,authError,refresh,logout } = useErp(); const navigate = useNavigate();
+  const [mode,setMode] = useState("signin"); const [email,setEmail] = useState(""); const [password,setPassword] = useState(""); const [name,setName] = useState(""); const [busy,setBusy] = useState(false); const [message,setMessage] = useState("");
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault(); setBusy(true); setMessage("");
+    try {
+      if (mode === "signup") {
+        const { error } = await supabase.auth.signUp({ email,password,options: { data: { full_name: name },emailRedirectTo: window.location.origin } }); if (error) throw error;
+        setMessage("We sent a link to your email. Open it to confirm your account, then sign in.");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email,password }); if (error) throw error; await refresh();
+      }
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not sign in"); } finally { setBusy(false); }
+  };
+  return <main className="flex min-h-dvh items-center justify-center bg-background px-5 py-12"><div className="w-full max-w-md space-y-8"><header className="space-y-3 border-b pb-6"><div className="flex items-center gap-3 text-primary"><Users className="size-7" /><span className="font-display text-2xl font-semibold">Coffee ERP</span></div><h1 className="text-xl font-semibold">{session ? `Welcome, ${session.name}` : "Your company account"}</h1></header>
+    {session ? <div className="space-y-4"><p className="text-muted-foreground">{session.role === "super_admin" ? "Super Admin" : session.role === "intake_officer" ? "Receptionist" : session.role === "accountant" ? "Cashier" : session.role === "production_manager" ? "Manager" : "Storekeeper"}</p><Button className="w-full" onClick={() => navigate({ to: session.role === "intake_officer" ? "/app/intake" : session.role === "storekeeper" ? "/app/store" : "/app/dashboard" })}>Open dashboard</Button><Button variant="outline" className="w-full" onClick={logout}>Sign out</Button></div> : <>
+      <Tabs value={mode} onValueChange={(v) => { setMode(v);setMessage(""); }}><TabsList className="w-full"><TabsTrigger value="signin" className="flex-1">Sign in</TabsTrigger><TabsTrigger value="signup" className="flex-1">Create account</TabsTrigger></TabsList></Tabs>
+      <form onSubmit={submit} className="space-y-4">{mode === "signup" ? <><div className="space-y-2"><Label htmlFor="account-name">Full names</Label><Input id="account-name" required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div></> : null}<div className="space-y-2"><Label htmlFor="account-email">Email</Label><Input id="account-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={mode === "signup" ? "isimbiemelyne04@gmail.com" : "you@company.com"} /></div><div className="space-y-2"><Label htmlFor="account-password">Password</Label><Input id="account-password" type="password" minLength={8} required autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></div><Button className="w-full" disabled={busy}><Lock className="size-4" />{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</Button></form>
+      {mode === "signin" ? <Button variant="link" className="h-auto px-0" onClick={async () => { if (!email) { setMessage("Enter your email first");return; } const { error } = await supabase.auth.resetPasswordForEmail(email,{ redirectTo: `${window.location.origin}/reset-password` }); setMessage(error ? error.message : "Check your email for the password reset link"); }}><Mail className="size-4" />Forgot password?</Button> : null}
+      <div className="border-t pt-5"><Button variant="outline" className="w-full" onClick={async () => { const result = await lovable.auth.signInWithOAuth("google",{ redirect_uri: window.location.origin }); if (result.error) toast.error(result.error.message); }}>Continue with Google</Button></div>
+      {message ? <p role="status" className="text-sm">{message}</p> : null}{cloudUser && authError ? <div className="space-y-3 border-l-2 border-warning pl-3"><p role="alert" className="text-sm">{authError}</p><div className="flex gap-2"><Button variant="outline" size="sm" onClick={refresh}>Check access</Button><Button variant="ghost" size="sm" onClick={logout}>Sign out</Button></div></div> : null}
+    </>}
+  </div></main>;
+}

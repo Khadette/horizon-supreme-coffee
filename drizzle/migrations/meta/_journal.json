@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795007903681,
+      "tag": "0000_private_erp_workspaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795904612277,
+      "tag": "0001_verified_coffee_teams",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795904721630,
+      "tag": "0002_allow_invited_super_admins",
+      "breakpoints": true
+    }
+  ]
+}

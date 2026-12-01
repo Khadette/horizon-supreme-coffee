@@ -1,0 +1,2 @@
+ALTER TABLE public.company_staff DROP CONSTRAINT company_staff_role_check;
+ALTER TABLE public.company_staff ADD CONSTRAINT company_staff_role_check CHECK(role IN ('super_admin','intake_officer','accountant','production_manager','storekeeper'));
