@@ -11,7 +11,7 @@ import {
 export type Lang = "rw" | "en";
 
 const dict = {
-  "app.name": { rw: "Kawa ERP", en: "Coffee ERP" },
+  "app.name": { rw: "Horizon Supreme Coffee L.T.D", en: "Horizon Supreme Coffee L.T.D" },
   "app.tagline": {
     rw: "Uburyo bwo kugenzura kawa kuva ku muhinzi kugera ku ifu",
     en: "Farmer-to-flour coffee supply chain control",

@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kawa ERP" },
+      { title: "Horizon Supreme Coffee L.T.D" },
       { name: "description", content: "Coffee factory operations and farmer payments in Rwanda" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Kawa ERP" },
+      { property: "og:title", content: "Horizon Supreme Coffee L.T.D" },
       { property: "og:description", content: "Coffee factory operations and farmer payments in Rwanda" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
