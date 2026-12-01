@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/~oauth/:path*",
+      "destination": "https://coffeecompanysystem.lovable.app/~oauth/:path*"
+    }
+  ]
+}
