@@ -1,4 +1,4 @@
-# Kawa ERP – Multi-Factory Coffee Supply Chain & Operations Management
+# HORIZON SUPREME COFFEE – Multi-Factory Coffee Supply Chain & Operations Management
 
 A modern, role-based Enterprise Resource Planning (ERP) platform designed for multi-station coffee washing factories, cooperatives, and agribusiness operations. It streamlines the end-to-end cherry supply chain from farmer intake and weighing to quality grading, cash disbursements, processing, inventory management, and financial reconciliation.
 
