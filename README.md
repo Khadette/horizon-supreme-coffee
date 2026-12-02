@@ -7,6 +7,7 @@ A modern, role-based Enterprise Resource Planning (ERP) platform designed for mu
 ## Key Modules & Features
 
 ### 1. Cherry Intake & Weighing
+
 - **Real-Time Intake Recording:** Log cherry batches by grade (Grade A1, Grade A2, Grade B) and processing type (Washed, Natural, Honey).
 - 
 - **Price Locking:** Intake batches lock in accepted market rates at the moment of delivery to preserve historical financial integrity.
