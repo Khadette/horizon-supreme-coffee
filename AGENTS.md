@@ -26,3 +26,4 @@
 - Report previews and genuine Excel downloads share row builders and headings; identity, quantities, pricing visibility and Kigali times remain consistent.
 - Super Admin creates staff accounts directly with a unique temporary password (confirmed, flagged must_change_password in user metadata); the first sign-in forces a password change. The flag is a usability nudge only; access still comes from protected company_staff/user_roles.
 - Removing a team member deletes their company_staff and user_roles rows (enrollment re-grants access from any company_staff row), so access ends while past records keep their names.
+- Use the shared PasswordInput for password fields and the public reset-password page for email recovery; visibility controls stay consistent and recovery never depends on staff roles.

@@ -1,3 +1,10 @@
+# Password recovery and logo updates
+- [x] Password recovery for administrators and all team members
+- [x] Eye controls on sign-in, signup, temporary and reset passwords
+- [x] Transparent company logo on account pages and sidebar
+- [x] Verify recovery controls, tests and mobile layout; commit changes
+- [ ] Verify an actual reset email on the external Vercel deployment — requires deployment and access to the recipient inbox
+
 # Farmer-screen coffee deliveries
 # November 28 requested changes
 - [ ] Excel reports with farmer names, optional national IDs, cherry quantities, money and Kigali date/time

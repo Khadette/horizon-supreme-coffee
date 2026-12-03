@@ -44,7 +44,7 @@ import { useI18n, type TKey } from "@/lib/i18n";
 import type { Role } from "@/lib/types";
 import { fmtDateTime } from "@/lib/format";
 import { useQueryClient } from "@tanstack/react-query";
-import logo from "@/assets/horizon_logo.png.asset.json";
+import logo from "@/assets/horizon-transparent-logo.png.asset.json";
 
 interface NavItem {
   to: string;
@@ -132,7 +132,7 @@ function Brand() {
   const { t } = useI18n();
   return (
     <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
-      <span className="shrink-0 rounded-md bg-white p-1">
+      <span className="shrink-0 p-1">
         <img src={logo.url} alt="" width={48} height={25} className="h-auto w-12" />
       </span>
       <div className="leading-tight">
